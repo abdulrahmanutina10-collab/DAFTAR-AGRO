@@ -1517,6 +1517,11 @@
                         th, td { border: 1px solid #bbb; padding: 6px 8px; text-align: left; vertical-align: middle; }
                         th { background: #006837; color: #fff; font-size: 11px; }
                         .bukti-foto { width: 80px; height: 64px; object-fit: cover; border-radius: 6px; border: 1px solid #ccc; display: block; margin: 0 auto; }
+                        .signature-wrapper { margin-top: 32px; display: flex; justify-content: flex-end; page-break-inside: avoid; break-inside: avoid; }
+                        .signature-box { width: 270px; text-align: left; font-size: 11.5px; line-height: 1.5; color: #111; }
+                        .signature-box p { margin: 0; }
+                        .signature-box .sig-space { height: 68px; }
+                        .signature-box .sig-name { font-weight: bold; text-decoration: underline; }
                     </style>
                 </head>
                 <body>
@@ -1537,6 +1542,15 @@
                         </thead>
                         <tbody>${rowsHtml}</tbody>
                     </table>
+                    <div class="signature-wrapper">
+                        <div class="signature-box">
+                            <p>Gorontalo Utara, 09 Desember 2026</p>
+                            <p>Mengetahui,</p>
+                            <p>Kepala Kantor Kemenag Gorontalo Utara,</p>
+                            <div class="sig-space"></div>
+                            <p class="sig-name">H. Irvan Ismail, S.Ag., M.Pdi.</p>
+                        </div>
+                    </div>
                     <script>
                         window.onload = function() {
                             var imgs = Array.prototype.slice.call(document.images);
