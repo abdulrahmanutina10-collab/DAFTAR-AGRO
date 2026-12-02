@@ -443,29 +443,75 @@
                     </div>
 
                     <!-- Kotak Upload Foto Bukti Penanaman Pohon -->
-                    <div>
-                        <label class="block text-sm font-semibold text-slate-700 mb-1.5">
-                            Foto Bukti Penanaman Pohon <span class="text-xs font-normal text-slate-400">(JPG/PNG, otomatis dikompresi agar simpan super cepat)</span>
+                    <div class="space-y-3">
+                        <label class="block text-sm font-semibold text-slate-700">
+                            Foto Bukti Penanaman Pohon (Kamera GPS & Watermark Otomatis)
+                            <span class="text-xs font-normal text-slate-400 block sm:inline">(Otomatis menempelkan koordinat GPS, jam WITA, & nama pada foto)</span>
                         </label>
-                        <div id="photo-dropzone" class="relative border-2 border-dashed border-slate-300 hover:border-kemenag rounded-2xl p-6 text-center bg-surface transition cursor-pointer" onclick="document.getElementById('input-tree-photo').click()">
+
+                        <!-- Peringatan Teknis HTTPS (Muncul otomatis jika dibuka via file://) -->
+                        <div id="https-warning-banner" class="hidden bg-amber-50 border border-amber-300 text-amber-900 rounded-2xl p-3.5 text-xs flex items-start gap-2.5">
+                            <i class="fa-solid fa-triangle-exclamation text-amber-600 text-base mt-0.5 shrink-0"></i>
+                            <div>
+                                <p class="font-bold">Akses Kamera & GPS Wajib Menggunakan HTTPS</p>
+                                <p class="mt-0.5">Anda sedang membuka halaman tanpa HTTPS (misal <code>file://</code>). Unggah file ini ke hosting HTTPS (seperti GitHub Pages) agar browser mengizinkan akses GPS & kamera langsung.</p>
+                            </div>
+                        </div>
+
+                        <!-- Panel Status GPS Real-Time -->
+                        <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                            <div class="flex items-start gap-3">
+                                <div id="form-gps-icon-wrap" class="w-10 h-10 rounded-xl bg-slate-200 text-slate-600 flex items-center justify-center shrink-0">
+                                    <i class="fa-solid fa-location-crosshairs"></i>
+                                </div>
+                                <div class="text-xs">
+                                    <p id="form-gps-status" class="font-bold text-slate-800">Menunggu deteksi titik GPS...</p>
+                                    <p id="form-gps-detail" class="text-slate-500 mt-0.5">Pastikan GPS HP aktif & tekan "Izinkan (Allow)" saat diminta browser.</p>
+                                    <a id="form-gps-map-link" href="#" target="_blank" rel="noopener noreferrer" class="hidden inline-flex items-center gap-1 text-kemenag font-bold hover:underline mt-1">
+                                        <i class="fa-solid fa-map-location-dot"></i> Cek Titik di Google Maps
+                                    </a>
+                                </div>
+                            </div>
+                            <button type="button" id="btn-refresh-gps" onclick="detectGPS('form', true)" class="px-3.5 py-2 rounded-xl bg-white hover:bg-kemenag-light text-kemenag border border-kemenag/30 font-bold text-xs transition shrink-0 flex items-center justify-center gap-1.5">
+                                <i class="fa-solid fa-satellite-dish"></i> Baca GPS Sekarang
+                            </button>
+                        </div>
+
+                        <div id="photo-dropzone" class="relative border-2 border-dashed border-slate-300 hover:border-kemenag rounded-2xl p-6 text-center bg-surface transition">
+                            <!-- Input Kamera Langsung (capture="environment") -->
+                            <input type="file" id="input-tree-camera" accept="image/*" capture="environment" class="hidden" onchange="handlePhotoSelected(event, 'form')">
+                            <!-- Input Galeri -->
                             <input type="file" id="input-tree-photo" accept="image/*" class="hidden" onchange="handlePhotoSelected(event, 'form')">
 
                             <!-- Placeholder Sebelum Upload -->
-                            <div id="form-photo-placeholder" class="space-y-2">
+                            <div id="form-photo-placeholder" class="space-y-4">
                                 <div class="w-14 h-14 rounded-2xl bg-kemenag-light text-kemenag flex items-center justify-center text-2xl mx-auto">
                                     <i class="fa-solid fa-camera"></i>
                                 </div>
-                                <p class="text-sm font-bold text-slate-800">Klik untuk Ambil Foto / Pilih dari Galeri</p>
-                                <p class="text-xs text-slate-500">Pastikan foto menampilkan peserta bersama bibit/pohon yang ditanam</p>
+                                <div>
+                                    <p class="text-sm font-bold text-slate-800">Ambil Foto Langsung dengan Lokasi GPS</p>
+                                    <p class="text-xs text-slate-500 mt-0.5">Watermark koordinat GPS, tanggal, jam (WITA), & nama otomatis tercetak permanen di foto</p>
+                                </div>
+                                <div class="flex flex-col sm:flex-row items-center justify-center gap-2.5 pt-1">
+                                    <button type="button" onclick="triggerCameraWithGPS('form')" class="w-full sm:w-auto px-5 py-3 rounded-xl bg-kemenag hover:bg-kemenag-dark text-white font-bold text-xs sm:text-sm shadow-sm transition flex items-center justify-center gap-2">
+                                        <i class="fa-solid fa-camera"></i> Buka Kamera Langsung (GPS)
+                                    </button>
+                                    <button type="button" onclick="triggerGalleryWithGPS('form')" class="w-full sm:w-auto px-5 py-3 rounded-xl bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 font-bold text-xs sm:text-sm transition flex items-center justify-center gap-2">
+                                        <i class="fa-solid fa-image"></i> Pilih dari Galeri
+                                    </button>
+                                </div>
                             </div>
 
                             <!-- Preview Setelah Upload -->
                             <div id="form-photo-preview-wrap" class="hidden space-y-3" onclick="event.stopPropagation()">
-                                <img id="form-photo-preview" src="" alt="Pratinjau Foto Penanaman Pohon" class="max-h-64 mx-auto rounded-2xl shadow-md border border-slate-200 object-cover">
-                                <div class="flex items-center justify-center gap-3">
+                                <img id="form-photo-preview" src="" alt="Pratinjau Foto Penanaman Pohon" class="max-h-72 mx-auto rounded-2xl shadow-md border border-slate-200 object-contain">
+                                <div class="flex flex-wrap items-center justify-center gap-2.5">
                                     <span id="form-photo-size" class="text-xs font-semibold text-emerald-700 bg-emerald-50 px-3 py-1 rounded-full border border-emerald-200"></span>
-                                    <button type="button" onclick="document.getElementById('input-tree-photo').click()" class="px-3 py-1.5 rounded-lg bg-slate-900 text-white text-xs font-bold hover:bg-slate-800">
-                                        <i class="fa-solid fa-rotate mr-1"></i> Ganti Foto
+                                    <button type="button" onclick="triggerCameraWithGPS('form')" class="px-3 py-1.5 rounded-lg bg-kemenag text-white text-xs font-bold hover:bg-kemenag-dark">
+                                        <i class="fa-solid fa-camera mr-1"></i> Foto Ulang
+                                    </button>
+                                    <button type="button" onclick="triggerGalleryWithGPS('form')" class="px-3 py-1.5 rounded-lg bg-slate-900 text-white text-xs font-bold hover:bg-slate-800">
+                                        <i class="fa-solid fa-image mr-1"></i> Galeri
                                     </button>
                                     <button type="button" onclick="clearSelectedPhoto('form')" class="px-3 py-1.5 rounded-lg bg-red-50 text-red-700 border border-red-200 text-xs font-bold hover:bg-red-100">
                                         <i class="fa-solid fa-trash mr-1"></i> Hapus
@@ -650,6 +696,9 @@
                             <div class="sm:col-span-2 pt-2 border-t border-slate-200">
                                 <p class="text-xs text-slate-400 font-semibold uppercase">Data Penanaman Pohon</p>
                                 <p id="ticket-tree" class="text-sm font-bold text-kemenag mt-0.5"></p>
+                                <a id="ticket-gps-link" href="#" target="_blank" rel="noopener noreferrer" class="hidden inline-flex items-center gap-1.5 text-xs font-bold text-emerald-700 hover:underline mt-1.5">
+                                    <i class="fa-solid fa-map-location-dot"></i> <span id="ticket-gps-text">Lihat Titik GPS di Google Maps</span>
+                                </a>
                             </div>
                         </div>
 
@@ -716,7 +765,10 @@
             <div class="bg-slate-100 rounded-2xl overflow-hidden flex items-center justify-center max-h-[65vh]">
                 <img id="photo-modal-img" src="" alt="Foto Penanaman Pohon" class="max-h-[65vh] w-auto object-contain">
             </div>
-            <div class="mt-4 flex justify-end">
+            <div class="mt-4 flex flex-wrap items-center justify-end gap-2">
+                <a id="photo-modal-map-link" href="#" target="_blank" rel="noopener noreferrer" class="hidden px-4 py-2 rounded-xl bg-emerald-50 text-emerald-800 border border-emerald-200 text-xs font-bold hover:bg-emerald-100">
+                    <i class="fa-solid fa-map-location-dot mr-1"></i> Buka Titik GPS (Maps)
+                </a>
                 <a id="photo-modal-link" href="#" target="_blank" rel="noopener noreferrer" class="hidden px-4 py-2 rounded-xl bg-kemenag text-white text-xs font-bold hover:bg-kemenag-dark">
                     <i class="fa-solid fa-up-right-from-square mr-1"></i> Buka di Google Drive
                 </a>
@@ -774,10 +826,20 @@
                     </div>
                 </div>
                 <div>
-                    <label class="block text-xs font-bold text-slate-700 mb-1">Unggah / Ganti Foto Bukti Tanam Pohon</label>
-                    <input type="file" id="edit-tree-photo" accept="image/*" onchange="handlePhotoSelected(event, 'edit')" class="block w-full text-xs text-slate-600 file:mr-3 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-kemenag-light file:text-kemenag hover:file:bg-emerald-100">
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Unggah / Ganti Foto Bukti Tanam Pohon (Otomatis Watermark GPS)</label>
+                    <div class="flex flex-wrap gap-2 mb-2">
+                        <button type="button" onclick="triggerCameraWithGPS('edit')" class="px-3 py-2 rounded-xl bg-kemenag text-white text-xs font-bold hover:bg-kemenag-dark">
+                            <i class="fa-solid fa-camera mr-1"></i> Kamera GPS
+                        </button>
+                        <button type="button" onclick="triggerGalleryWithGPS('edit')" class="px-3 py-2 rounded-xl bg-slate-100 text-slate-700 text-xs font-bold hover:bg-slate-200">
+                            <i class="fa-solid fa-image mr-1"></i> Pilih Galeri
+                        </button>
+                    </div>
+                    <input type="file" id="edit-tree-camera" accept="image/*" capture="environment" onchange="handlePhotoSelected(event, 'edit')" class="hidden">
+                    <input type="file" id="edit-tree-photo" accept="image/*" onchange="handlePhotoSelected(event, 'edit')" class="hidden">
+                    <p id="edit-gps-status" class="text-[11px] text-slate-500 mt-1"></p>
                     <div id="edit-photo-preview-wrap" class="hidden mt-3 flex items-center gap-3">
-                        <img id="edit-photo-preview" src="" alt="Preview" class="w-20 h-20 rounded-xl object-cover border border-slate-200">
+                        <img id="edit-photo-preview" src="" alt="Preview" class="w-24 h-20 rounded-xl object-cover border border-slate-200">
                         <button type="button" onclick="clearSelectedPhoto('edit')" class="text-xs font-bold text-red-600 hover:underline">Hapus Foto</button>
                     </div>
                 </div>
@@ -878,6 +940,10 @@
                 treeType: 'Mangga',
                 treeCount: 2,
                 treeLocation: 'Halaman Kanwil Kemenag',
+                gpsLat: '',
+                gpsLng: '',
+                gpsAccuracy: '',
+                gpsMapsUrl: '',
                 photoUrl: '',
                 photoBase64: ''
             },
@@ -894,6 +960,10 @@
                 treeType: 'Matoa',
                 treeCount: 1,
                 treeLocation: 'Taman Madrasah MAN 1',
+                gpsLat: '',
+                gpsLng: '',
+                gpsAccuracy: '',
+                gpsMapsUrl: '',
                 photoUrl: '',
                 photoBase64: ''
             }
@@ -904,6 +974,8 @@
         let tempFormPhotoBase64 = '';
         let tempEditPhotoBase64 = '';
         let editPhotoRemoved = false;
+        let currentFormGPS = { lat: '', lng: '', accuracy: '', mapsUrl: '' };
+        let currentEditGPS = { lat: '', lng: '', accuracy: '', mapsUrl: '' };
 
         /* ===================================================================
          * 2. INITIALIZATION
@@ -912,11 +984,21 @@
             loadParticipants();
             updateSyncBadges();
             renderHomeKPIs();
+            checkSecureContextWarning();
 
             if (gasWebAppUrl) {
                 syncFromGoogleSheets(true);
             }
         });
+
+        function checkSecureContextWarning() {
+            const banner = document.getElementById('https-warning-banner');
+            if (!banner) return;
+            const isLocalhost = location.hostname === 'localhost' || location.hostname === '127.0.0.1';
+            if (!window.isSecureContext && !isLocalhost) {
+                banner.classList.remove('hidden');
+            }
+        }
 
         function loadParticipants() {
             try {
@@ -1002,8 +1084,117 @@
             return `${String(now.getDate()).padStart(2,'0')}/${String(now.getMonth()+1).padStart(2,'0')}/${now.getFullYear()} ${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`;
         }
 
+        function formatNowWITA() {
+            try {
+                const now = new Date();
+                const parts = new Intl.DateTimeFormat('id-ID', {
+                    timeZone: 'Asia/Makassar',
+                    day: '2-digit',
+                    month: '2-digit',
+                    year: 'numeric',
+                    hour: '2-digit',
+                    minute: '2-digit',
+                    second: '2-digit',
+                    hour12: false
+                }).formatToParts(now);
+                const get = (t) => (parts.find(p => p.type === t) || {}).value || '00';
+                return `${get('day')}/${get('month')}/${get('year')} ${get('hour')}:${get('minute')}:${get('second')} WITA`;
+            } catch (e) {
+                return `${formatNow()} WITA`;
+            }
+        }
+
         function getPhotoSrc(p) {
             return p.photoBase64 || p.photoUrl || '';
+        }
+
+        /* ===================================================================
+         * 4B. DETEKSI GPS OTOMATIS (LATITUDE, LONGITUDE & AKURASI)
+         * =================================================================== */
+        function detectGPS(target = 'form', showFeedback = false) {
+            return new Promise((resolve) => {
+                const statusEl = document.getElementById(`${target}-gps-status`);
+                const detailEl = document.getElementById(`${target}-gps-detail`);
+                const iconWrap = document.getElementById(`${target}-gps-icon-wrap`);
+                const mapLinkEl = document.getElementById(`${target}-gps-map-link`);
+
+                if (!navigator.geolocation) {
+                    if (statusEl) statusEl.textContent = 'Perangkat tidak mendukung GPS.';
+                    if (showFeedback) showToast('Browser/perangkat tidak mendukung Geolocation GPS.', 'warning');
+                    resolve(null);
+                    return;
+                }
+
+                if (statusEl) statusEl.textContent = 'Membaca koordinat GPS...';
+                if (iconWrap) {
+                    iconWrap.className = 'w-10 h-10 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center shrink-0';
+                    iconWrap.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i>';
+                }
+
+                navigator.geolocation.getCurrentPosition(
+                    (pos) => {
+                        const lat = pos.coords.latitude.toFixed(6);
+                        const lng = pos.coords.longitude.toFixed(6);
+                        const accuracy = Math.round(pos.coords.accuracy || 0);
+                        const mapsUrl = `https://www.google.com/maps?q=${lat},${lng}`;
+                        const gpsObj = { lat, lng, accuracy: String(accuracy), mapsUrl };
+
+                        if (target === 'form') currentFormGPS = gpsObj;
+                        else currentEditGPS = gpsObj;
+
+                        if (statusEl) {
+                            statusEl.textContent = `GPS Terkunci: ${lat}, ${lng} (±${accuracy} m)`;
+                        }
+                        if (detailEl) {
+                            detailEl.textContent = `Titik lokasi siap ditempel permanen pada foto & disimpan ke Spreadsheet.`;
+                        }
+                        if (iconWrap) {
+                            iconWrap.className = 'w-10 h-10 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0';
+                            iconWrap.innerHTML = '<i class="fa-solid fa-location-dot"></i>';
+                        }
+                        if (mapLinkEl) {
+                            mapLinkEl.href = mapsUrl;
+                            mapLinkEl.classList.remove('hidden');
+                        }
+                        if (showFeedback) showToast(`Titik GPS berhasil dikunci (±${accuracy}m)!`, 'success');
+                        resolve(gpsObj);
+                    },
+                    (err) => {
+                        let msg = 'Gagal membaca GPS. Pastikan Lokasi aktif & diizinkan (HTTPS).';
+                        if (err.code === 1) msg = 'Izin lokasi ditolak. Aktifkan izin Lokasi di pengaturan browser.';
+                        else if (err.code === 2) msg = 'Sinyal GPS tidak tersedia. Coba di area terbuka.';
+                        else if (err.code === 3) msg = 'Waktu baca GPS habis. Klik "Baca GPS Sekarang" lagi.';
+
+                        if (statusEl) statusEl.textContent = msg;
+                        if (iconWrap) {
+                            iconWrap.className = 'w-10 h-10 rounded-xl bg-red-100 text-red-600 flex items-center justify-center shrink-0';
+                            iconWrap.innerHTML = '<i class="fa-solid fa-location-crosshairs"></i>';
+                        }
+                        if (showFeedback) showToast(msg, 'warning');
+                        resolve(null);
+                    },
+                    {
+                        enableHighAccuracy: true,
+                        timeout: 12000,
+                        maximumAge: 10000
+                    }
+                );
+            });
+        }
+
+        function triggerCameraWithGPS(target) {
+            // Mulai baca GPS secara paralel sambil membuka kamera agar koordinat paling mutakhir
+            detectGPS(target, false);
+            const inputId = target === 'form' ? 'input-tree-camera' : 'edit-tree-camera';
+            const el = document.getElementById(inputId);
+            if (el) el.click();
+        }
+
+        function triggerGalleryWithGPS(target) {
+            detectGPS(target, false);
+            const inputId = target === 'form' ? 'input-tree-photo' : 'edit-tree-photo';
+            const el = document.getElementById(inputId);
+            if (el) el.click();
         }
 
         /* ===================================================================
@@ -1024,9 +1215,9 @@
         }
 
         /* ===================================================================
-         * 5. KOMPRESI & PRATINJAU FOTO BUKTI PENANAMAN POHON
+         * 5. KOMPRESI, WATERMARK GPS PERMANEN & PRATINJAU FOTO
          * =================================================================== */
-        function compressImageFile(file, maxWidth = 800, quality = 0.72) {
+        function compressAndWatermarkImage(file, meta = {}, maxWidth = 720, quality = 0.72) {
             return new Promise((resolve, reject) => {
                 const reader = new FileReader();
                 reader.onerror = reject;
@@ -1047,6 +1238,46 @@
                         const ctx = canvas.getContext('2d');
                         ctx.drawImage(img, 0, 0, width, height);
 
+                        // --- WATERMARK PERMANEN (GPS, TANGGAL/JAM WITA, NAMA PESERTA) ---
+                        const pad = Math.max(10, Math.round(width * 0.02));
+                        const fontSize = Math.max(11, Math.round(width * 0.022));
+                        const lineHeight = Math.round(fontSize * 1.4);
+
+                        const participantName = meta.fullName || 'Peserta HAB Kemenag ke-81';
+                        const treeInfo = meta.treeType ? `Pohon: ${meta.treeType}${meta.treeLocation ? ' • ' + meta.treeLocation : ''}` : 'Gerakan Tanam Pohon HAB ke-81';
+                        const timeText = meta.timestampWITA || formatNowWITA();
+                        const gpsText = (meta.gps && meta.gps.lat && meta.gps.lng)
+                            ? `GPS: ${meta.gps.lat}, ${meta.gps.lng} (Akurasi ±${meta.gps.accuracy || '-'} m)`
+                            : 'GPS: Koordinat tidak terdeteksi';
+
+                        const lines = [
+                            `PESERTA: ${participantName}`,
+                            treeInfo,
+                            `WAKTU: ${timeText}`,
+                            gpsText
+                        ];
+
+                        const boxHeight = (lines.length * lineHeight) + (pad * 1.6);
+                        const boxY = height - boxHeight;
+
+                        // Latar gelap transparan di bagian bawah foto
+                        ctx.fillStyle = 'rgba(0, 45, 24, 0.78)';
+                        ctx.fillRect(0, boxY, width, boxHeight);
+
+                        // Garis aksen emas Kemenag di atas pita watermark
+                        ctx.fillStyle = '#FBB03B';
+                        ctx.fillRect(0, boxY, width, Math.max(2, Math.round(height * 0.004)));
+
+                        // Tulis teks watermark
+                        ctx.textBaseline = 'top';
+                        lines.forEach((line, idx) => {
+                            ctx.font = idx === 0
+                                ? `bold ${fontSize}px Inter, Arial, sans-serif`
+                                : `600 ${Math.max(10, fontSize - 1)}px Inter, Arial, sans-serif`;
+                            ctx.fillStyle = idx === 3 ? '#FBB03B' : '#FFFFFF';
+                            ctx.fillText(line, pad, boxY + (pad * 0.8) + (idx * lineHeight), width - (pad * 2));
+                        });
+
                         const compressedDataUrl = canvas.toDataURL('image/jpeg', quality);
                         resolve(compressedDataUrl);
                     };
@@ -1066,7 +1297,29 @@
             }
 
             try {
-                const compressed = await compressImageFile(file, 640, 0.68);
+                // Pastikan GPS sudah terbaca sebelum mencetak watermark
+                let gps = target === 'form' ? currentFormGPS : currentEditGPS;
+                if (!gps || !gps.lat) {
+                    const freshGps = await detectGPS(target, false);
+                    if (freshGps) gps = freshGps;
+                }
+
+                const fullName = target === 'form'
+                    ? (document.getElementById('input-fullname').value.trim() || 'Peserta HAB ke-81')
+                    : (document.getElementById('edit-fullname').value.trim() || 'Peserta HAB ke-81');
+                const treeType = target === 'form'
+                    ? document.getElementById('input-tree-type').value.trim()
+                    : document.getElementById('edit-tree-type').value.trim();
+                const treeLocation = target === 'form'
+                    ? document.getElementById('input-tree-location').value.trim()
+                    : document.getElementById('edit-tree-location').value.trim();
+
+                const compressed = await compressAndWatermarkImage(
+                    file,
+                    { fullName, treeType, treeLocation, timestampWITA: formatNowWITA(), gps },
+                    720,
+                    0.70
+                );
                 const approxKB = Math.round((compressed.length * 3) / 4 / 1024);
 
                 if (target === 'form') {
@@ -1074,7 +1327,8 @@
                     document.getElementById('form-photo-placeholder').classList.add('hidden');
                     document.getElementById('form-photo-preview-wrap').classList.remove('hidden');
                     document.getElementById('form-photo-preview').src = compressed;
-                    document.getElementById('form-photo-size').textContent = `Siap unggah (~${approxKB} KB)`;
+                    const gpsTag = (gps && gps.lat) ? ' + Watermark GPS' : ' (Tanpa GPS)';
+                    document.getElementById('form-photo-size').textContent = `Siap unggah (~${approxKB} KB${gpsTag})`;
                 } else if (target === 'edit') {
                     tempEditPhotoBase64 = compressed;
                     editPhotoRemoved = false;
@@ -1090,6 +1344,8 @@
         function clearSelectedPhoto(target) {
             if (target === 'form') {
                 tempFormPhotoBase64 = '';
+                const cam = document.getElementById('input-tree-camera');
+                if (cam) cam.value = '';
                 document.getElementById('input-tree-photo').value = '';
                 document.getElementById('form-photo-preview').src = '';
                 document.getElementById('form-photo-preview-wrap').classList.add('hidden');
@@ -1097,6 +1353,8 @@
             } else if (target === 'edit') {
                 tempEditPhotoBase64 = '';
                 editPhotoRemoved = true;
+                const cam = document.getElementById('edit-tree-camera');
+                if (cam) cam.value = '';
                 document.getElementById('edit-tree-photo').value = '';
                 document.getElementById('edit-photo-preview').src = '';
                 document.getElementById('edit-photo-preview-wrap').classList.add('hidden');
@@ -1109,7 +1367,12 @@
         function startRegistration() {
             document.getElementById('registration-form').reset();
             clearSelectedPhoto('form');
+            currentFormGPS = { lat: '', lng: '', accuracy: '', mapsUrl: '' };
+            const mapLink = document.getElementById('form-gps-map-link');
+            if (mapLink) mapLink.classList.add('hidden');
             switchView('register');
+            // Otomatis mulai deteksi GPS begitu formulir dibuka agar sudah siap saat foto diambil
+            detectGPS('form', false);
         }
 
         function handleFormSubmit(event) {
@@ -1132,6 +1395,10 @@
                 treeType: document.getElementById('input-tree-type').value.trim(),
                 treeCount: parseInt(document.getElementById('input-tree-count').value, 10) || 1,
                 treeLocation: document.getElementById('input-tree-location').value.trim(),
+                gpsLat: currentFormGPS.lat || '',
+                gpsLng: currentFormGPS.lng || '',
+                gpsAccuracy: currentFormGPS.accuracy || '',
+                gpsMapsUrl: currentFormGPS.mapsUrl || '',
                 photoUrl: '',
                 photoBase64: tempFormPhotoBase64
             };
@@ -1209,6 +1476,11 @@
                                 <i class="fa-solid fa-tree text-[11px]"></i> ${p.treeType} (${p.treeCount})
                             </span>
                             <p class="text-[11px] text-slate-500 mt-1"><i class="fa-solid fa-location-dot mr-1 text-slate-400"></i>${p.treeLocation}</p>
+                            ${p.gpsMapsUrl ? `
+                                <a href="${p.gpsMapsUrl}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 text-[10px] font-bold text-emerald-700 hover:underline mt-0.5">
+                                    <i class="fa-solid fa-map-location-dot"></i> GPS: ${p.gpsLat}, ${p.gpsLng}
+                                </a>
+                            ` : ''}
                         </td>
                         <td class="py-3.5 px-4 text-center">
                             ${photoSrc ? `
@@ -1306,6 +1578,11 @@
                                 <p class="text-xs text-emerald-700 font-medium mt-2">
                                     <i class="fa-solid fa-location-dot mr-1"></i> ${p.treeLocation}
                                 </p>
+                                ${p.gpsMapsUrl ? `
+                                    <a href="${p.gpsMapsUrl}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 text-[11px] font-bold text-kemenag hover:underline mt-1">
+                                        <i class="fa-solid fa-map-location-dot"></i> Lihat Titik GPS (${p.gpsLat}, ${p.gpsLng})
+                                    </a>
+                                ` : ''}
                             </div>
                             <p class="text-[11px] text-slate-400 mt-3 pt-3 border-t border-slate-100">Diunggah: ${p.createdAt}</p>
                         </div>
@@ -1331,6 +1608,16 @@
             } else {
                 linkEl.classList.add('hidden');
             }
+
+            const mapEl = document.getElementById('photo-modal-map-link');
+            if (mapEl) {
+                if (p.gpsMapsUrl && p.gpsMapsUrl.startsWith('http')) {
+                    mapEl.href = p.gpsMapsUrl;
+                    mapEl.classList.remove('hidden');
+                } else {
+                    mapEl.classList.add('hidden');
+                }
+            }
             openModal('modal-photo-view');
         }
 
@@ -1343,7 +1630,19 @@
 
             tempEditPhotoBase64 = '';
             editPhotoRemoved = false;
+            currentEditGPS = {
+                lat: p.gpsLat || '',
+                lng: p.gpsLng || '',
+                accuracy: p.gpsAccuracy || '',
+                mapsUrl: p.gpsMapsUrl || ''
+            };
+            const editCam = document.getElementById('edit-tree-camera');
+            if (editCam) editCam.value = '';
             document.getElementById('edit-tree-photo').value = '';
+            const editGpsStatus = document.getElementById('edit-gps-status');
+            if (editGpsStatus) {
+                editGpsStatus.textContent = p.gpsLat ? `GPS tersimpan: ${p.gpsLat}, ${p.gpsLng}` : 'GPS belum tercatat (akan dibaca saat ambil foto baru).';
+            }
 
             document.getElementById('edit-id').value = p.id;
             document.getElementById('edit-fullname').value = p.fullName;
@@ -1384,6 +1683,12 @@
             if (tempEditPhotoBase64) {
                 p.photoBase64 = tempEditPhotoBase64;
                 p.photoUrl = '';
+                if (currentEditGPS.lat && currentEditGPS.lng) {
+                    p.gpsLat = currentEditGPS.lat;
+                    p.gpsLng = currentEditGPS.lng;
+                    p.gpsAccuracy = currentEditGPS.accuracy;
+                    p.gpsMapsUrl = currentEditGPS.mapsUrl;
+                }
             } else if (editPhotoRemoved) {
                 p.photoBase64 = '';
                 p.photoUrl = '';
@@ -1440,6 +1745,17 @@
                 attEl.innerHTML = `<span class="px-2.5 py-1 rounded-lg bg-amber-100 text-amber-800 text-xs font-extrabold">Belum Ceklis Hadir</span>`;
             }
 
+            const ticketGpsLink = document.getElementById('ticket-gps-link');
+            if (ticketGpsLink) {
+                if (p.gpsMapsUrl) {
+                    ticketGpsLink.href = p.gpsMapsUrl;
+                    document.getElementById('ticket-gps-text').textContent = `Titik GPS: ${p.gpsLat}, ${p.gpsLng} (Buka Google Maps)`;
+                    ticketGpsLink.classList.remove('hidden');
+                } else {
+                    ticketGpsLink.classList.add('hidden');
+                }
+            }
+
             const photoSrc = getPhotoSrc(p);
             const photoBox = document.getElementById('ticket-photo-box');
             if (photoSrc) {
@@ -1493,7 +1809,11 @@
                     <td style="text-align:center;">${i + 1}</td>
                     <td><strong>${p.fullName}</strong><br><small>${p.nip}</small></td>
                     <td>${p.satker}<br><small>${p.role}</small></td>
-                    <td>${p.treeType} (${p.treeCount})<br><small>${p.treeLocation}</small></td>
+                    <td>
+                        ${p.treeType} (${p.treeCount})<br>
+                        <small>${p.treeLocation}</small>
+                        ${p.gpsLat && p.gpsLng ? `<br><small style="color:#006837;">GPS: ${p.gpsLat}, ${p.gpsLng}</small>` : ''}
+                    </td>
                     <td style="text-align:center;vertical-align:middle;">${photoCell}</td>
                     <td style="text-align:center;font-weight:bold;color:${p.isPresent ? '#006837' : '#999'};">
                         ${p.isPresent ? 'HADIR<br><small>' + p.attendedAt + '</small>' : 'Belum Hadir'}
@@ -1592,6 +1912,8 @@
                     'Jenis Pohon': p.treeType,
                     'Jumlah Pohon': p.treeCount,
                     'Lokasi Penanaman': p.treeLocation,
+                    'Koordinat GPS': (p.gpsLat && p.gpsLng) ? `${p.gpsLat}, ${p.gpsLng} (±${p.gpsAccuracy || '-'}m)` : '-',
+                    'Link Google Maps': p.gpsMapsUrl || '-',
                     'Link Foto Bukti': p.photoUrl || (p.photoBase64 ? 'Tersimpan Lokal' : 'Belum Upload'),
                     'Tanggal Daftar': p.createdAt
                 }));
